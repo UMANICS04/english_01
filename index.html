@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CUET CBT Simulator</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body { margin:0; font-family:Arial; background:#f1f3f6; }
+
+/* START SCREEN */
+#startScreen {
+    text-align:center;
+    padding:100px;
+    background: linear-gradient(135deg,#4facfe,#00f2fe);
+    color:white;
+    height:100vh;
+}
+
+/* HEADER */
+.header {
+    background:#0b3c6f;
+    color:white;
+    padding:10px;
+    display:flex;
+    justify-content:space-between;
+}
+
+/* LAYOUT */
+.container { display:flex; }
+
+.left { width:70%; padding:20px; background:white; }
+.right { width:30%; padding:15px; background:white; border-left:2px solid #ccc; }
+
+/* QUESTION */
+.question { font-size:18px; margin-bottom:20px; }
+
+/* OPTIONS */
+.options label {
+    display:block;
+    padding:10px;
+    margin:8px 0;
+    border:1px solid #ccc;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+/* BUTTONS */
+.controls button {
+    margin:5px;
+    padding:8px 14px;
+    border:none;
+    border-radius:4px;
+    cursor:pointer;
+}
+
+.clear{background:#f0ad4e;color:white;}
+.review{background:#6f42c1;color:white;}
+.save{background:#28a745;color:white;}
+.prev{background:#007bff;color:white;}
+.submit{background:#dc3545;color:white;}
+
+/* PALETTE */
+.palette {
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:8px;
+}
+
+.palette div {
+    padding:10px;
+    text-align:center;
+    color:white;
+    border-radius:4px;
+    cursor:pointer;
+}
+
+.not-visited{background:#ccc;}
+.not-answered{background:#d9534f;}
+.answered{background:#28a745;}
+.review{background:#6f42c1;}
+.answered-review{background:#f0ad4e;}
+
+.active { border:2px solid black; }
+
+/* RESULT */
+.result-header {
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    color:white;
+    padding:30px;
+    text-align:center;
+}
+
+/* SMALL CHART */
+.chart-box {
+    width:220px;
+    height:220px;
+    margin:20px auto;
+}
+
+.analysis-box {
+    background:#f8f9fa;
+    padding:20px;
+    margin:20px;
+    border-radius:10px;
+}
+
+.review-card {
+    background:white;
+    margin:20px;
+    padding:15px;
+    border-radius:10px;
+    border-left:5px solid #ccc;
+}
+
+.correct { color:green; font-weight:bold; }
+.wrong { color:red; font-weight:bold; }
+</style>
+</head>
+
+<body>
+
+<!-- START -->
+<div id="startScreen">
+    <h1>CUET Practice Exam</h1>
+    <h2>Welcome to your CUET Practice Paper</h2>
+    <p>All the best babyyy ❤️</p>
+    <button onclick="startTest()">Start Test</button>
+</div>
+
+<!-- TEST -->
+<div id="testUI" style="display:none;">
+<div class="header">
+    <div>CUET Mock Test</div>
+    <div>Time Left: <span id="time">80:00</span></div>
+</div>
+
+<div class="container">
+
+<div class="left">
+    <div id="questionBox" class="question"></div>
+    <div id="optionsBox" class="options"></div>
+
+    <div class="controls">
+        <button class="prev" onclick="prevQuestion()">Previous</button>
+        <button class="clear" onclick="clearResponse()">Clear</button>
+        <button class="review" onclick="markReview()">Mark</button>
+        <button class="save" onclick="nextQuestion()">Save & Next</button>
+        <button class="submit" onclick="submitTest()">Submit</button>
+    </div>
+</div>
+
+<div class="right">
+    <h3>Palette</h3>
+    <div id="palette" class="palette"></div>
+
+    <h4>Legend</h4>
+    <p>⬜ Not Visited</p>
+    <p>🟥 Not Answered</p>
+    <p>🟩 Answered</p>
+    <p>🟪 Marked</p>
+    <p>🟧 Answered & Marked</p>
+</div>
+
+</div>
+</div>
+
+<!-- RESULT -->
+<div id="resultArea" style="display:none;"></div>
+
+<script>
+
+
+
+/* QUESTIONS */
+const questions = [
+
+/* ---- ENGLISH SECTION Q1–Q15 ---- */
+
+{
+q:`<b>Passage 1 (Factual)</b><br><br>
+The architectural layout of ancient Harappan cities remains a primary indicator of their highly synchronized administrative capability. Unlike contemporary Mesopotamian cities, which featured sprawling, organic growth patterns, Harappan urban planning adhered to a strict gridiron formula. Streets were consistently oriented north-to-south and east-to-west, intersecting at precise right angles. Houses were constructed using uniform kiln-fired bricks, displaying a standardized dimensional ratio of 4:2:1. This extensive standardization suggests a centralized municipal regulatory authority that managed logistics across geographically isolated settlements. Furthermore, the subterranean drainage systems, lined with removable brick slabs for maintenance, highlight a unique civic preoccupation with sanitation and hygiene that surpassed any other Bronze Age civilization.<br><br>
+
+<b>Question:</b> What does the standardized brick ratio of 4:2:1 primarily signify about Harappan society?`,
+options:[
+"The lack of decorative artistic talent among ancient builders.",
+"The presence of a centralized administrative or municipal authority.",
+"A structural dependency on neighboring Mesopotamian architects.",
+"The rapid exhaustion of natural clay resources in the region."
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`<b>Passage 1 (Factual)</b><br><br>
+Which of the following words from the text is closest in meaning to the word "organic" as used in the context of urban growth patterns?`,
+options:[
+"Regulated",
+"Unplanned",
+"Artificial",
+"Advanced"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`<b>Passage 1 (Factual)</b><br><br>
+According to the passage, how did Harappan urban sanitation compare to other Bronze Age civilizations?`,
+options:[
+"It was similarly neglected due to a lack of technical knowledge.",
+"It was structurally distinct and noticeably superior.",
+"It was entirely borrowed from contemporary Mesopotamian plans.",
+"It relied heavily on open, surface-level municipal trenches."
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`<b>Passage 1 (Factual)</b><br><br>
+What is the author’s primary purpose in writing this passage?`,
+options:[
+"To criticize the organic development patterns of ancient civilizations.",
+"To argue that Harappan cities lacked artistic diversity.",
+"To highlight the synchronized planning and administrative mastery of Harappan cities.",
+"To explain the specific chemical composition of ancient kiln-fired bricks."
+],
+answer:2,
+subject:"English"
+},
+
+{
+q:`<b>Passage 1 (Factual)</b><br><br>
+Based on the passage, the word "subterranean" means:`,
+options:[
+"Heavily fortified",
+"Beautifully decorated",
+"Located underground",
+"Temporarily abandoned"
+],
+answer:2,
+subject:"English"
+},
+
+{
+q:`<b>Passage 2 (Narrative)</b><br><br>
+As the old steam locomotive chugged heavily into the abandoned mountain terminal, Julian felt a sudden wave of apprehension. The cold alpine wind howled through the shattered rafters of the station, carrying with it the bitter scent of pine and oncoming snow. For three long years, he had tracked the elusive footprints of his grandfather's lost journal, a manuscript rumored to contain map coordinates of historical significance. Stepping onto the slippery wooden platform, his boots clicked echoing warnings into the dark, empty corridor ahead. He pulled his heavy wool coat tighter around his shoulders and clutched his brass lantern. A sudden shadow flickered at the far end of the platform, vanishing behind an old stack of rusted iron crates before he could call out.<br><br>
+
+<b>Question:</b> The primary focus of the narrative passage is to describe:`,
+options:[
+"The systematic mechanical breakdown of old steam locomotives.",
+"Julian’s arrival at an abandoned station during a high-stakes search.",
+"A historical analysis of alpine weather patterns and snowfall.",
+"A friendly reunion between Julian and his long-lost grandfather."
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`<b>Passage 2 (Narrative)</b><br><br>
+Which feeling is explicitly triggered in Julian upon the train's arrival?`,
+options:[
+"Melancholy",
+"Apprehension",
+"Exhilaration",
+"Indifference"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`<b>Passage 2 (Narrative)</b><br><br>
+What causes the sudden, warning-like echo mentioned in the text?`,
+options:[
+"The howling alpine wind hitting the station roof.",
+"The loud whistle of the old steam locomotive.",
+"Julian’s boots striking the slippery wooden platform.",
+"Rusted iron crates tumbling down in the dark corridor."
+],
+answer:2,
+subject:"English"
+},
+
+{
+q:`<b>Passage 2 (Narrative)</b><br><br>
+The word "elusive" as used in the passage implies that the grandfather’s journal was:`,
+options:[
+"Famously published",
+"Difficult to find",
+"Completely forged",
+"Highly destructive"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`<b>Passage 2 (Narrative)</b><br><br>
+Which literary element is primarily heightened by sentences like "A sudden shadow flickered... vanishing behind an old stack of rusted iron crates"?`,
+options:[
+"Comedic relief",
+"Historical accuracy",
+"Suspense and mystery",
+"Scientific skepticism"
+],
+answer:2,
+subject:"English"
+},
+
+{
+q:`<b>Passage 3 (Literary)</b><br><br>
+Time is a relentless sculptor, silently carving deep furrows into the grand marble of human ambition. We build towering monuments of glass and steel, thinking we can outsmart the clock, yet every structure is but a brief guest on this shifting earth. The romantic poets understood this inevitable decay well; they sang of ruins overtaken by ivy and crowns buried in dust. To look upon an ancient fragment of art is not merely to admire a bygone aesthetic, but to witness a quiet conversation between human creativity and temporal erosion. In our desperate rush toward modern efficiency, we often forget that the true value of an object lies not in its pristine permanence, but in its graceful vulnerability to the passage of time.<br><br>
+
+<b>Question:</b> What metaphorical identity is assigned to "Time" in the opening sentence of the passage?`,
+options:[
+"A shifting earth",
+"A glass monument",
+"A relentless sculptor",
+"A romantic poet"
+],
+answer:2,
+subject:"English"
+},
+
+{
+q:`<b>Passage 3 (Literary)</b><br><br>
+According to the text, what did romantic poets specifically emphasize in their works?`,
+options:[
+"The immediate financial success of modern industrial towns.",
+"The inevitable decay of human structures and power.",
+"The chemical properties of marble and ancient steel.",
+"The necessity of building pristine glass towers."
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`<b>Passage 3 (Literary)</b><br><br>
+What does looking at an ancient fragment of art allow a viewer to witness?`,
+options:[
+"A manual on how to design futuristic architectural monuments.",
+"A dialogue between human creative output and natural erosion over time.",
+"An aggressive rejection of all old-world romantic poetry.",
+"The absolute financial value of museum artifacts."
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`<b>Passage 3 (Literary)</b><br><br>
+Choose the word from the text that means the exact opposite of the word "pristine":`,
+options:[
+"Towering",
+"Relentless",
+"Eroded or decayed",
+"Permanent"
+],
+answer:2,
+subject:"English"
+},
+
+{
+q:`<b>Passage 3 (Literary)</b><br><br>
+The author implies that true human value is best reflected through:`,
+options:[
+"Flawless, unbreakable structural efficiency.",
+"A state of graceful vulnerability to change and time.",
+"Constructing the tallest monuments possible.",
+"Ignoring the historical writings of past artists."
+],
+answer:1,
+subject:"English"
+},
+/* ---- ENGLISH SECTION Q16–Q30 ---- */
+
+{
+q:`Identify the figure of speech used in the following expression: "The heavy iron gate groaned in agony as the rescue team forced it open."`,
+options:[
+"Simile",
+"Metaphor",
+"Personification",
+"Hyperbole"
+],
+answer:2,
+subject:"English"
+},
+
+{
+q:`Convert the following sentence from Active to Passive voice: "The financial analyst was compiling the quarterly tax reports when the power grid failed."`,
+options:[
+"The quarterly tax reports were compiled by the financial analyst when the power grid failed.",
+"The quarterly tax reports were being compiled by the financial analyst when the power grid failed.",
+"Compiling the quarterly tax reports was done by the financial analyst when the power grid failed.",
+"The financial analyst had compiled the quarterly tax reports when the power grid failed."
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`Identify the part of speech of the underlined word: "The team leader managed the volatile situation <u>remarkably</u> well."`,
+options:[
+"Adjective",
+"Adverb",
+"Preposition",
+"Conjunction"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`Choose the correct determiner to complete the sentence: "The investigator found ________ evidence inside the ransacked room, making it impossible to charge the suspect."`,
+options:[
+"many",
+"a little",
+"little",
+"few"
+],
+answer:2,
+subject:"English"
+},
+
+{
+q:`Fill in the blank with the correct modal verb to show a strict official rule: "Candidates ________ produce their original admit cards to gain entry into the examination hall."`,
+options:[
+"might",
+"must",
+"could",
+"may"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`Find the most appropriate antonym for the word: ABSTAIN`,
+options:[
+"Refrain",
+"Avoid",
+"Indulge",
+"Eschew"
+],
+answer:2,
+subject:"English"
+},
+
+{
+q:`Choose the correct question tag: "The security guard rarely leaves his post during the night shift, ________?"`,
+options:[
+"doesn't he",
+"does he",
+"isn't he",
+"hasn't he"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`What does the foreign expression "Alma mater" mean?`,
+options:[
+"One's official birthplace",
+"The school or college one attended",
+"A matter of great public importance",
+"In perpetuity"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`Rearrange the given sentence fragments to make a coherent, grammatically correct statement:<br><br>
+P: the implementation of automated systems<br>
+Q: has significantly reduced<br>
+R: the margin of operational error<br>
+S: in modern manufacturing units`,
+options:[
+"PRQS",
+"PQRS",
+"QPSR",
+"SPRQ"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`Identify the segment that contains a grammatical error: "Neither the chief executive officer nor the regional directors has approved the revised corporate policy."`,
+options:[
+"Neither the chief executive officer",
+"nor the regional directors",
+"has approved",
+"the revised corporate policy"
+],
+answer:2,
+subject:"English"
+},
+
+{
+q:`Fill in the blank with the correct preposition: "The operational guidelines of the new project differ significantly ________ the old model."`,
+options:[
+"with",
+"from",
+"at",
+"by"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`What is the contextual meaning of the phrasal verb "To back out"?`,
+options:[
+"To reverse a vehicle into a narrow alley",
+"To withdraw from a commitment or agreement",
+"To support someone during a crisis",
+"To copy digital files to an external drive"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`Give a one-word substitution for: "A person who looks at the bright side of things and expects positive outcomes."`,
+options:[
+"Pessimist",
+"Optimist",
+"Cynic",
+"Misanthrope"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`Identify the figure of speech used here: "The microchip company announced a voluntary product recall with a calculated spontaneity."`,
+options:[
+"Oxymoron",
+"Onomatopoeia",
+"Metaphor",
+"Alliteration"
+],
+answer:0,
+subject:"English"
+},
+
+{
+q:`Match the idiomatic expressions in Column A with their exact meanings in Column B:<br><br>
+
+<b>Column A (Idioms)</b><br>
+1. Hit the nail on the head<br>
+2. Take it with a grain of salt<br>
+3. Put on the back burner<br><br>
+
+<b>Column B (Meanings)</b><br>
+X. To postpone a plan or project<br>
+Y. To state something with absolute accuracy<br>
+Z. To view information with skepticism`,
+options:[
+"1-Y, 2-Z, 3-X",
+"1-X, 2-Y, 3-Z",
+"1-Z, 2-X, 3-Y",
+"1-Y, 2-X, 3-Z"
+],
+answer:0,
+subject:"English"
+},
+/* ---- ENGLISH SECTION Q31–Q50 ---- */
+
+{
+q:`Complete the sentence with the correct tense form: "By next July, the municipal corporation ________ constructing the elevated flyover bypass."`,
+options:[
+"will finish",
+"will have finished",
+"is finishing",
+"has finished"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`Choose the sentence that is written in the correct Passive voice form: "The research lab is testing a new vaccine strain."`,
+options:[
+"A new vaccine strain was tested by the research lab.",
+"A new vaccine strain is being tested by the research lab.",
+"A new vaccine strain has been tested by the research lab.",
+"Testing of a new vaccine strain is done by the research lab."
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`Find the correct synonym for the word: REDUNDANT`,
+options:[
+"Essential",
+"Superfluous",
+"Scarce",
+"Indispensable"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`Fill in the blank using the most appropriate modal verb to show ability: "Even without a digital compass, the tribal guides ________ navigate through the dense forest tracks at night."`,
+options:[
+"should",
+"can",
+"must",
+"might"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`Identify the grammatical error in the given sentence: "Due to his sudden illness, he was prevented to participate in the final track event."`,
+options:[
+"Due to his sudden illness",
+"he was prevented to participate",
+"in the final track",
+"event without delay"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`What does the idiom "To break the ice" mean?`,
+options:[
+"To initiate a conversation in a tense or social setting",
+"To cause an accidental structural fracture",
+"To lose composure during an examination",
+"To actively sabotage a business deal"
+],
+answer:0,
+subject:"English"
+},
+
+{
+q:`Rearrange the parts to form a coherent paragraph:<br><br>
+1. Artificial intelligence models require vast datasets<br>
+2. To identify underlying structural patterns accurately<br>
+3. Before generating reliable predictive analytics outputs<br>
+4. Which are harvested from diverse digital consumer networks`,
+options:[
+"1, 4, 2, 3",
+"1, 2, 3, 4",
+"4, 1, 2, 3",
+"2, 3, 1, 4"
+],
+answer:0,
+subject:"English"
+},
+
+{
+q:`Choose the correct question tag: "Let's dispatch the emergency medical supplies immediately, ________?"`,
+options:[
+"won't we",
+"shall we",
+"don't we",
+"can we"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`What is the correct meaning of the foreign word "Status quo"?`,
+options:[
+"The existing state of affairs",
+"A broken legal contract",
+"A major diplomatic error",
+"An unfair competitive advantage"
+],
+answer:0,
+subject:"English"
+},
+
+{
+q:`Give a one-word substitution for: "A cyclical collection of poems or short stories compiled by an author."`,
+options:[
+"Biography",
+"Anthology",
+"Lexicon",
+"Bibliography"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`Match the grammatical elements with their corresponding underlined examples:<br><br>
+
+<b>Column A (Elements)</b><br>
+1. Phrasal Verb<br>
+2. Determiner<br>
+3. Preposition<br><br>
+
+<b>Column B (Examples)</b><br>
+X. The research team has several options available.<br>
+Y. The security detail decided to call off the outdoor parade.<br>
+Z. The classified documents are locked within the vault.`,
+options:[
+"1-Y, 2-X, 3-Z",
+"1-X, 2-Y, 3-Z",
+"1-Z, 2-X, 3-Y",
+"1-Y, 2-Z, 3-X"
+],
+answer:0,
+subject:"English"
+},
+
+{
+q:`Select the option that rectifies the error in the underlined part: "The data compiled by the field researchers suggest that global temperatures are spiking rapidly."`,
+options:[
+"is suggesting",
+"suggests",
+"have suggested",
+"No correction required"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`What figure of speech is demonstrated here: "The cold autumn wind was a sharp knife slashing through our light cotton jackets."`,
+options:[
+"Simile",
+"Metaphor",
+"Pun",
+"Personification"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`Fill in the blank with the correct phrasal verb: "The emergency board meeting was ________ until next Monday due to a lack of quorum."`,
+options:[
+"put off",
+"put out",
+"put down",
+"put up"
+],
+answer:0,
+subject:"English"
+},
+
+{
+q:`Select the option that correctly identifies the underlined part of speech: "The injured athlete climbed the steep stadium steps <u>painfully</u>."`,
+options:[
+"Adjective of Quality",
+"Abstract Noun",
+"Adverb of Manner",
+"Coordinating Conjunction"
+],
+answer:2,
+subject:"English"
+},
+
+{
+q:`Identify the grammatical error in the following conditional sentence: "If the system administrators would have updated the firewall, the ransomware attack would have been averted."`,
+options:[
+"If the system administrators",
+"would have updated the firewall",
+"the ransomware attack",
+"would have been averted easily"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`What is the antonym of the word AUDACIOUS?`,
+options:[
+"Bold",
+"Timid",
+"Courageous",
+"Insolent"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`Give a one-word substitution for: "A speech or piece of writing that praises someone highly, typically someone who has just died."`,
+options:[
+"Eulogy",
+"Epitaph",
+"Epilogue",
+"Satire"
+],
+answer:0,
+subject:"English"
+},
+
+{
+q:`Rearrange the jumbled components to make a meaningful statement:<br><br>
+P: across coastal regions<br>
+Q: caused widespread disruption<br>
+R: the sudden cyclonic storm<br>
+S: to public transit infrastructure`,
+options:[
+"RQPS",
+"RPQS",
+"PQRS",
+"SQRP"
+],
+answer:1,
+subject:"English"
+},
+
+{
+q:`Choose the correct question tag to complete the sentence: "You have audited the annual financial balance sheets, ________?"`,
+options:[
+"don't you",
+"haven't you",
+"didn't you",
+"structural you"
+],
+answer:1,
+subject:"English"
+}
+
+];
+
+
+
+
+/* STATE */
+let currentQuestion=0;
+let userAnswers=new Array(questions.length).fill(null);
+let status=new Array(questions.length).fill("not-visited");
+let timer;
+
+/* START */
+function startTest(){
+document.getElementById("startScreen").style.display="none";
+document.getElementById("testUI").style.display="block";
+startTimer();
+loadQuestion();
+}
+
+/* TIMER 50 MIN */
+function startTimer(){
+let t=3000;
+timer=setInterval(()=>{
+t--;
+let m=Math.floor(t/60);
+let s=t%60;
+document.getElementById("time").innerText=`${m}:${s<10?"0":""}${s}`;
+if(t<=0){clearInterval(timer);submitTest();}
+},1000);
+}
+
+/* LOAD */
+function loadQuestion(){
+const q=questions[currentQuestion];
+document.getElementById("questionBox").innerHTML=(currentQuestion+1)+". "+q.q;
+
+let html="";
+q.options.forEach((opt,i)=>{
+html+=`<label>
+<input type="radio" name="opt"
+${userAnswers[currentQuestion]===i?"checked":""}
+onchange="saveAnswer(${i})">${opt}</label>`;
+});
+document.getElementById("optionsBox").innerHTML=html;
+
+if(status[currentQuestion]==="not-visited")
+status[currentQuestion]="not-answered";
+
+updatePalette();
+}
+
+/* SAVE */
+function saveAnswer(i){
+userAnswers[currentQuestion]=i;
+status[currentQuestion]=(status[currentQuestion]==="review")?"answered-review":"answered";
+updatePalette();
+}
+
+/* CLEAR */
+function clearResponse(){
+userAnswers[currentQuestion]=null;
+status[currentQuestion]=(status[currentQuestion]==="answered-review")?"review":"not-answered";
+loadQuestion();
+}
+
+/* REVIEW */
+function markReview(){
+status[currentQuestion]=(userAnswers[currentQuestion]!=null)?"answered-review":"review";
+updatePalette();
+}
+
+/* NAV */
+function nextQuestion(){ if(currentQuestion<questions.length-1){currentQuestion++;loadQuestion();}}
+function prevQuestion(){ if(currentQuestion>0){currentQuestion--;loadQuestion();}}
+function goToQuestion(i){currentQuestion=i;loadQuestion();}
+
+/* PALETTE */
+function updatePalette(){
+let html="";
+status.forEach((st,i)=>{
+html+=`<div class="${st} ${i===currentQuestion?'active':''}" onclick="goToQuestion(${i})">${i+1}</div>`;
+});
+document.getElementById("palette").innerHTML=html;
+}
+
+/* RESULT */
+function submitTest(){
+
+clearInterval(timer);
+
+let correct=0;
+let wrong=0;
+let un=0;
+
+/* COUNTING */
+questions.forEach((q,i)=>{
+
+if(userAnswers[i]==null){
+un++;
+}
+else if(userAnswers[i]===q.answer){
+correct++;
+}
+else{
+wrong++;
+}
+
+});
+
+/* SCORE */
+let score=(correct*5)-wrong;
+
+/* EXTRA STATS */
+let attempted=questions.length-un;
+
+let accuracy=attempted===0
+? 0
+: ((correct/attempted)*100).toFixed(1);
+
+let percentage=((correct/questions.length)*100).toFixed(1);
+
+let performance="";
+let message="";
+
+/* PERFORMANCE MESSAGE */
+
+if(score>=220){
+performance="Outstanding 🌟";
+message="Excellent work babyyy ❤️ You are genuinely CUET ready now.";
+}
+else if(score>=180){
+performance=" Above Excellent 💖";
+message="Very strong performance. Just revise weak areas carefully.";
+}
+else if(score>=130){
+performance="Excellent ";
+message="Excellent attempt. More mock practice will improve your score.";
+}
+else if(score>=80){
+performance="Average 📘";
+message="Focus more on accuracy and time management.";
+}
+else{
+performance="Needs Improvement 📚";
+message="Practice daily. You're improving step by step.";
+}
+
+/* REVIEW SECTION */
+
+let reviewHTML="";
+
+questions.forEach((q,i)=>{
+
+let statusText="";
+let statusColor="";
+
+if(userAnswers[i]==null){
+statusText="Not Attempted ⚪";
+statusColor="#6c757d";
+}
+else if(userAnswers[i]===q.answer){
+statusText="Correct ✅";
+statusColor="#28a745";
+}
+else{
+statusText="Wrong ❌";
+statusColor="#dc3545";
+}
+
+reviewHTML+=`
+
+<div class="review-card">
+
+<h3 style="
+color:${statusColor};
+margin-bottom:15px;
+">
+Q${i+1}. ${statusText}
+</h3>
+
+<p style="font-size:17px;">
+<b>Question:</b><br><br>
+${q.q}
+</p>
+
+<hr style="margin:15px 0;">
+
+`;
+
+q.options.forEach((opt,idx)=>{
+
+let style=`
+padding:10px;
+border-radius:8px;
+margin:8px 0;
+border:1px solid #ddd;
+`;
+if(idx===q.answer){
+
+style+=`
+background:#d4edda;
+color:#155724;
+font-weight:bold;
+`;
+
+}
+
+if(userAnswers[i]===idx && idx!==q.answer){
+
+style+=`
+background:#f8d7da;
+color:#721c24;
+font-weight:bold;
+`;
+
+}
+
+reviewHTML+=`
+<div style="${style}">
+${String.fromCharCode(65+idx)}. ${opt}
+</div>
+`;
+
+});
+
+reviewHTML+=`
+
+<div style="margin-top:15px;">
+
+<p>
+<b>Your Answer:</b>
+${userAnswers[i]==null
+? "Not Attempted"
+: q.options[userAnswers[i]]
+}
+</p>
+
+<p>
+<b>Correct Answer:</b>
+${q.options[q.answer]}
+</p>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+/* SHOW RESULT */
+
+document.getElementById("testUI").style.display="none";
+document.getElementById("resultArea").style.display="block";
+
+document.getElementById("resultArea").innerHTML=`
+
+<div class="result-header">
+
+<h1>CUET Performance Analysis</h1>
+
+<h2 style="
+font-size:50px;
+margin:10px 0;
+">
+${score}
+</h2>
+
+<h2>${performance}</h2>
+
+<p style="
+font-size:18px;
+margin-top:10px;
+">
+${message}
+</p>
+
+<div style="
+display:flex;
+justify-content:center;
+gap:20px;
+flex-wrap:wrap;
+margin-top:30px;
+">
+
+<div style="
+background:white;
+color:black;
+padding:20px;
+border-radius:14px;
+width:180px;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+">
+<h3>Correct</h3>
+<h1>${correct}</h1>
+</div>
+
+<div style="
+background:white;
+color:black;
+padding:20px;
+border-radius:14px;
+width:180px;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+">
+<h3>Wrong</h3>
+<h1>${wrong}</h1>
+</div>
+
+<div style="
+background:white;
+color:black;
+padding:20px;
+border-radius:14px;
+width:180px;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+">
+<h3>Unattempted</h3>
+<h1>${un}</h1>
+</div>
+
+</div>
+
+<div style="
+display:flex;
+justify-content:center;
+gap:40px;
+flex-wrap:wrap;
+margin-top:35px;
+">
+
+<div>
+<h3>Accuracy</h3>
+<h1>${accuracy}%</h1>
+</div>
+
+<div>
+<h3>Attempt Rate</h3>
+<h1>${((attempted/questions.length)*100).toFixed(1)}%</h1>
+</div>
+
+<div>
+<h3>Percentage</h3>
+<h1>${percentage}%</h1>
+</div>
+
+</div>
+
+<div class="chart-box">
+<canvas id="chart"></canvas>
+</div>
+
+</div>
+
+
+<div class="analysis-box">
+
+<h2>Performance Insights 📊</h2>
+
+<p><b>Total Questions:</b> ${questions.length}</p>
+
+<p><b>Attempted:</b> ${attempted}</p>
+
+<p><b>Correct Answers:</b> ${correct}</p>
+
+<p><b>Wrong Answers:</b> ${wrong}</p>
+
+<p><b>Accuracy:</b> ${accuracy}%</p>
+
+<p><b>Final Score:</b> ${score}</p>
+
+<hr style="margin:20px 0;">
+
+<h3>Suggestions</h3>
+
+${
+accuracy<60
+? "<p>• Improve accuracy before increasing attempts.</p>"
+: ""
+}
+
+${
+wrong>15
+? "<p>• Too many negative marks. Focus on careful solving.</p>"
+: ""
+}
+
+${
+un>10
+? "<p>• Try to reduce unattempted questions with timed practice.</p>"
+: ""
+}
+
+${
+correct>35
+? "<p>• Excellent consistency. Maintain this level.</p>"
+: ""
+}
+
+<p>• Revise Quant formulas daily.</p>
+
+<p>• Practice reasoning under timer pressure.</p>
+
+<p>• Analyze weak question types from this review.</p>
+
+</div>
+
+<h1 style="
+text-align:center;
+margin-top:40px;
+">
+Detailed Question Review
+</h1>
+
+${reviewHTML}
+
+`;
+
+/* CHART */
+
+new Chart(document.getElementById("chart"),{
+
+type:'doughnut',
+
+data:{
+labels:["Correct","Wrong","Unattempted"],
+
+datasets:[{
+data:[correct,wrong,un]
+}]
+},
+
+options:{
+responsive:true,
+maintainAspectRatio:false
+}
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
